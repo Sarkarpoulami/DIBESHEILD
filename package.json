@@ -1,0 +1,14 @@
+{
+  "name": "diabetes-care-dashboard",
+  "version": "2.3.0",
+  "private": true,
+  "description": "DIBESHEILD - A comprehensive multi-language diabetes care dashboard by Poulami Sarkar and Ekarna Das. Features beautiful landing page, smart activity logging with automatic calorie calculation, meal logging with 18+ predefined meals, glucose logs, medication tracking, cheat day planning, travel guidance, and detailed profile management. Supports 16 languages.",
+  "scripts": {
+    "start": "npx serve .",
+    "preview": "npx serve ."
+  },
+  "authors": [
+    "Poulami Sarkar",
+    "Ekarna Das"
+  ]
+}

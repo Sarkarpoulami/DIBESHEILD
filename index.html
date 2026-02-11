@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Diabetes Care Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-theme="light">
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-logo">❤️</span>
+          <div class="brand-text">
+            <span class="brand-title">DIBESHEILD</span>
+            <span class="brand-subtitle">Personal Health Hub</span>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-item active" data-section="dashboard">1. Dashboard</button>
+          <button class="nav-item" data-section="symptoms">2. Symptoms</button>
+          <button class="nav-item" data-section="glucose-log">3. Glucose log</button>
+          <button class="nav-item" data-section="medication">4. Medication</button>
+          <button class="nav-item" data-section="meals">5. Meals</button>
+          <button class="nav-item" data-section="activity">6. Activity</button>
+          <button class="nav-item" data-section="goals">7. Goals & targets</button>
+          <button class="nav-item" data-section="travel">8. Travel Situation</button>
+          <button class="nav-item" data-section="reports">9. Reports</button>
+          <button class="nav-item" data-section="settings">10. Settings</button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button id="themeToggle" class="theme-toggle" type="button">
+            <span class="theme-icon">🌞</span>
+            <span class="theme-label">Light</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">Overview of your diabetes care today</p>
+          </div>
+          <div class="profile-chip">
+            <div class="avatar">D</div>
+            <div class="profile-text">
+              <span class="profile-name">Demo User</span>
+              <span class="profile-meta">Type 2 | On medication</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="section active">
+          <div class="grid grid-4">
+            <div class="card">
+              <h2>Current glucose</h2>
+              <div class="metric-main">
+                <span id="currentGlucoseValue" class="metric-value">142</span>
+                <span class="metric-unit">mg/dL</span>
+              </div>
+              <p id="currentGlucoseStatus" class="metric-sub">Within target range</p>
+            </div>
+
+            <div class="card">
+              <h2>Medication adherence</h2>
+              <div class="metric-main">
+                <span id="medAdherence" class="metric-value">92</span>
+                <span class="metric-unit">%</span>
+              </div>
+              <p class="metric-sub">Past 14 days</p>
+              <div class="progress">
+                <div id="medAdherenceBar" class="progress-bar" style="width: 92%"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>Activity today</h2>
+              <div class="metric-main">
+                <span id="activityMinutes" class="metric-value">38</span>
+                <span class="metric-unit">min</span>
+              </div>
+              <p class="metric-sub">Goal: 45 min</p>
+            </div>
+
+            <div class="card">
+              <h2>Average daily carbs</h2>
+              <div class="metric-main">
+                <span id="avgCarbs" class="metric-value">185</span>
+                <span class="metric-unit">g</span>
+              </div>
+              <p class="metric-sub">Last 7 days</p>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <h2>Glucose trend (last 24h)</h2>
+              <svg id="glucoseChart" class="chart" viewBox="0 0 100 40" preserveAspectRatio="none">
+                <polyline
+                  id="glucoseChartLine"
+                  fill="none"
+                  stroke="var(--accent)"
+                  stroke-width="1.5"
+                  points=""
+                ></polyline>
+              </svg>
+              <p class="chart-caption">Tap "New quick reading" to update.</p>
+            </div>
+
+            <div class="card card-stack">
+              <div>
+                <h2>New quick reading</h2>
+                <form id="quickReadingForm" class="form-inline">
+                  <label>
+                    Glucose (mg/dL)
+                    <input
+                      id="quickGlucoseInput"
+                      type="number"
+                      min="40"
+                      max="600"
+                      required
+                    />
+                  </label>
+                  <label>
+                    Time
+                    <input id="quickGlucoseTime" type="time" />
+                  </label>
+                  <button type="submit">Add reading</button>
+                </form>
+              </div>
+
+              <div>
+                <h2>Quick insight</h2>
+                <ul id="quickInsightList" class="insight-list">
+                  <li>Your glucose has stayed mostly in range today.</li>
+                  <li>Keep up the consistent meals and activity.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SYMPTOMS -->
+        <section id="symptoms" class="section">
+          <div class="card">
+            <h3>Choose your symptoms</h3>
+            <form id="symptomForm" class="form-grid">
+              <label>
+                Symptom 1
+                <select id="symptomSelect1"></select>
+              </label>
+              <label>
+                Symptom 2
+                <select id="symptomSelect2"></select>
+              </label>
+              <label>
+                Symptom 3
+                <select id="symptomSelect3"></select>
+              </label>
+              <button type="submit">Check condition</button>
+            </form>
+            <p class="hint">
+              This is a teaching tool only and not a medical diagnosis. Always follow your doctor&apos;s advice.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>Result</h3>
+            <p id="symptomResultText" class="metric-sub">No symptoms selected yet.</p>
+            <ul id="symptomResultList" class="insight-list"></ul>
+          </div>
+        </section>
+
+        <!-- GLUCOSE LOG -->
+        <section id="glucose-log" class="section">
+          <div class="grid grid-2">
+            <div class="card">
+              <h3>Glucose trend (7 days)</h3>
+              <svg id="glucoseLogChart" class="chart" viewBox="0 0 100 40" preserveAspectRatio="none">
+                <polyline
+                  id="glucoseLogChartLine"
+                  fill="none"
+                  stroke="var(--accent)"
+                  stroke-width="1.5"
+                  points=""
+                ></polyline>
+              </svg>
+              <p class="chart-caption">Each point represents a daily average.</p>
+            </div>
+
+            <div class="card">
+              <h3>Recent readings</h3>
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Value (mg/dL)</th>
+                    <th>Tag</th>
+                  </tr>
+                </thead>
+                <tbody id="recentReadingsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MEDICATION -->
+        <section id="medication" class="section">
+          <div class="grid grid-3">
+            <div class="card">
+              <h3>Adherence rate</h3>
+              <div class="metric-main">
+                <span id="medAdherenceDetail" class="metric-value">92</span>
+                <span class="metric-unit">%</span>
+              </div>
+              <p class="metric-sub">Last 30 days</p>
+              <div class="progress">
+                <div id="medAdherenceDetailBar" class="progress-bar" style="width: 92%"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>⚠ Pending doses</h3>
+              <ul id="pendingDoses" class="list"></ul>
+            </div>
+
+            <div class="card">
+              <h3>Medicine schedule</h3>
+              <ul id="medSchedule" class="list"></ul>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Today's doses (check when taken)</h3>
+            <ul id="upcomingDoses" class="list"></ul>
+          </div>
+
+          <div class="card">
+            <h3>Add medicine</h3>
+            <form id="addMedicineForm" class="form-grid">
+              <label>
+                Name
+                <input id="medName" type="text" required />
+              </label>
+              <label>
+                Dose
+                <input id="medDose" type="text" placeholder="e.g. 500 mg" required />
+              </label>
+              <label>
+                Frequency
+                <input id="medFreq" type="text" placeholder="e.g. Twice a day" required />
+              </label>
+              <label>
+                Time(s)
+                <input id="medTime" type="text" placeholder="e.g. 08:00, 20:00" required />
+              </label>
+              <div style="grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <span style="font-size: 12px; color: var(--text-muted);">Quick add times:</span>
+                <input id="timePicker1" type="time" style="width: auto;" />
+                <button type="button" onclick="addTimeToMedication(1)" class="secondary" style="padding: 6px 12px;">Add</button>
+                <input id="timePicker2" type="time" style="width: auto;" />
+                <button type="button" onclick="addTimeToMedication(2)" class="secondary" style="padding: 6px 12px;">Add</button>
+                <input id="timePicker3" type="time" style="width: auto;" />
+                <button type="button" onclick="addTimeToMedication(3)" class="secondary" style="padding: 6px 12px;">Add</button>
+                <button type="button" onclick="clearMedicationTimes()" class="secondary" style="padding: 6px 12px;">Clear</button>
+              </div>
+              <button type="submit" style="grid-column: 1 / -1;">Add to schedule</button>
+            </form>
+            <p class="hint">Use the time pickers above to easily select times, or type them manually separated by commas</p>
+            <p id="medFeedback" class="form-feedback"></p>
+          </div>
+        </section>
+
+        <!-- MEALS -->
+        <section id="meals" class="section">
+          <div class="card">
+            <h3>Log a meal</h3>
+            <form id="logMealForm" class="form-inline">
+              <label>
+                Meal type
+                <select id="mealTypeSelect">
+                  <option value="Breakfast">Breakfast</option>
+                  <option value="Lunch">Lunch</option>
+                  <option value="Snack">Snack</option>
+                  <option value="Dinner">Dinner</option>
+                </select>
+              </label>
+              <label>
+                Meal name
+                <select id="mealNameSelect">
+                  <option value="">— Select meal —</option>
+                </select>
+              </label>
+              <label>
+                Date
+                <input id="mealDate" type="date" required />
+              </label>
+              <label>
+                Carbs (g)
+                <input id="mealCarbs" type="number" min="0" max="500" required />
+              </label>
+              <label>
+                Calories
+                <input id="mealCalories" type="number" min="0" max="3000" required />
+              </label>
+              <button type="submit">Add meal</button>
+            </form>
+            <p class="hint">Select a meal name to auto-fill carbs and calories, or choose "Custom meal" to enter your own values.</p>
+          </div>
+
+          <div class="grid grid-4">
+            <div class="card">
+              <h3>Avg daily carbs (7 days)</h3>
+              <div class="metric-main">
+                <span id="mealsAvgCarbs" class="metric-value">0</span>
+                <span class="metric-unit">g</span>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Total calories today</h3>
+              <div class="metric-main">
+                <span id="mealsTotalCalories" class="metric-value">0</span>
+                <span class="metric-unit">kcal</span>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Meals logged today</h3>
+              <div class="metric-main">
+                <span id="mealsLogged" class="metric-value">0</span>
+                <span class="metric-unit">meals</span>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Snacks today</h3>
+              <div class="metric-main">
+                <span id="snacksLogged" class="metric-value">0</span>
+                <span class="metric-unit">snacks</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Today's meals</h3>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Meal</th>
+                  <th>Carbs (g)</th>
+                  <th>Calories</th>
+                </tr>
+              </thead>
+              <tbody id="mealsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>🎉 Cheat Day / Festival Sweet &amp; Cheat — Correction Plan</h3>
+            <p class="hint">
+              Choose a sweet or cheat item to see safe portion sizes and correction plans for special occasions.
+            </p>
+            <div style="margin: 12px 0;">
+              <label style="display: flex; flex-direction: column; gap: 6px; max-width: 300px;">
+                <span style="font-size: 12px; color: var(--text-muted);">Select cheat/festival item</span>
+                <select id="cheatDaySelect" style="padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(3, 6, 26, 0.85); color: var(--text); font-size: 13px;">
+                </select>
+              </label>
+            </div>
+            <div id="cheatDaySuggestion" style="margin-top: 14px;">
+              <p class="metric-sub">Select an item from the dropdown to see suggestions.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ACTIVITY -->
+        <section id="activity" class="section">
+          <div class="card">
+            <h3>Log activity</h3>
+            <!-- Updated: Activity form v2.0 -->
+            <form id="logActivityForm" class="form-inline">
+              <label>
+                Activity type
+                <select id="activityType">
+                  <option value="Brisk walking">Brisk walking</option>
+                  <option value="Cycling">Cycling</option>
+                  <option value="Swimming">Swimming</option>
+                  <option value="Dancing">Dancing</option>
+                  <option value="Jogging">Jogging</option>
+                  <option value="Yoga">Yoga</option>
+                  <option value="Gym workout">Gym workout</option>
+                  <option value="Sports">Sports</option>
+                  <option value="Hiking">Hiking</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+              <label>
+                Date
+                <input id="activityDate" type="date" required />
+              </label>
+              <label>
+                Duration (minutes)
+                <input id="activityDuration" type="number" min="1" max="300" required />
+              </label>
+              <button type="submit">Add activity</button>
+            </form>
+            <p class="hint">Track your daily physical activities and monitor your progress.</p>
+          </div>
+
+          <div class="grid grid-3">
+            <div class="card">
+              <h3>Today's activity</h3>
+              <div class="metric-main">
+                <span id="activityTodayMinutes" class="metric-value">0</span>
+                <span class="metric-unit">min</span>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Weekly minutes</h3>
+              <div class="metric-main">
+                <span id="activityWeeklyMinutes" class="metric-value">0</span>
+                <span class="metric-unit">min</span>
+              </div>
+              <p class="metric-sub">Goal: 150 min</p>
+            </div>
+            <div class="card">
+              <h3>Calories burned</h3>
+              <div class="metric-main">
+                <span id="activityCalories" class="metric-value">0</span>
+                <span class="metric-unit">kcal</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Days active (last 7 days)</h3>
+            <div class="metric-main">
+              <span id="activityDays" class="metric-value">0</span>
+              <span class="metric-unit">days</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Recent activities</h3>
+            <ul id="recentActivities" class="list list-two-column"></ul>
+          </div>
+        </section>
+
+        <!-- GOALS & TARGETS -->
+        <section id="goals" class="section">
+          <div class="card" style="background: var(--goal-header-bg); border: 1px solid var(--goal-header-border);">
+            <h3 style="font-size: 20px; margin-bottom: 20px;">🎯 Your Health Goals</h3>
+            
+            <div class="grid grid-2" style="gap: 20px;">
+              <!-- Glucose Target -->
+              <div class="card" style="background: var(--goal-glucose-bg); border: 1px solid var(--goal-glucose-border);">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                  <div style="width: 48px; height: 48px; border-radius: 12px; background: var(--goal-glucose-icon); display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                    🩸
+                  </div>
+                  <div>
+                    <h4 style="margin: 0; font-size: 14px; color: var(--text-muted);">Glucose Range</h4>
+                    <p style="margin: 4px 0 0 0; font-size: 18px; font-weight: 600; color: var(--goal-glucose-text);">80–140 mg/dL</p>
+                  </div>
+                </div>
+                <p style="font-size: 12px; color: var(--text-muted); margin: 0;">Fasting target range</p>
+              </div>
+
+              <!-- Activity Target -->
+              <div class="card" style="background: var(--goal-activity-bg); border: 1px solid var(--goal-activity-border);">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                  <div style="width: 48px; height: 48px; border-radius: 12px; background: var(--goal-activity-icon); display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                    🏃
+                  </div>
+                  <div>
+                    <h4 style="margin: 0; font-size: 14px; color: var(--text-muted);">Weekly Activity</h4>
+                    <p style="margin: 4px 0 0 0; font-size: 18px; font-weight: 600; color: var(--goal-activity-text);">150 minutes</p>
+                  </div>
+                </div>
+                <p style="font-size: 12px; color: var(--text-muted); margin: 0;">Recommended per week</p>
+              </div>
+
+              <!-- Carbs Target -->
+              <div class="card" style="background: var(--goal-carbs-bg); border: 1px solid var(--goal-carbs-border);">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                  <div style="width: 48px; height: 48px; border-radius: 12px; background: var(--goal-carbs-icon); display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                    🍽️
+                  </div>
+                  <div>
+                    <h4 style="margin: 0; font-size: 14px; color: var(--text-muted);">Daily Carbs</h4>
+                    <p style="margin: 4px 0 0 0; font-size: 18px; font-weight: 600; color: var(--goal-carbs-text);">160–200 g</p>
+                  </div>
+                </div>
+                <p style="font-size: 12px; color: var(--text-muted); margin: 0;">Target carbohydrate intake</p>
+              </div>
+
+              <!-- Weight Target -->
+              <div class="card" style="background: var(--goal-weight-bg); border: 1px solid var(--goal-weight-border);">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                  <div style="width: 48px; height: 48px; border-radius: 12px; background: var(--goal-weight-icon); display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                    ⚖️
+                  </div>
+                  <div>
+                    <h4 style="margin: 0; font-size: 14px; color: var(--text-muted);">Weight Goal</h4>
+                    <p style="margin: 4px 0 0 0; font-size: 18px; font-weight: 600; color: var(--goal-weight-text);">-3 kg</p>
+                  </div>
+                </div>
+                <p style="font-size: 12px; color: var(--text-muted); margin: 0;">Over 3 months</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weekly Progress -->
+          <div class="card" style="margin-top: 20px; background: var(--goal-progress-bg); border: 1px solid var(--goal-progress-border);">
+            <h3 style="font-size: 20px; margin-bottom: 20px; color: #808080;">📊 Weekly Progress</h3>
+            
+            <div class="grid grid-2" style="gap: 16px;">
+              <div style="padding: 16px; background: var(--bg-soft); border-radius: 12px; border: 1px solid var(--border-subtle);">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-size: 14px; color: #808080;">In-range glucose time</span>
+                  <span style="font-size: 20px; font-weight: 700; color: #808080;">74%</span>
+                </div>
+                <div style="margin-top: 8px; height: 8px; background: var(--border-subtle); border-radius: 4px; overflow: hidden;">
+                  <div class="progress-bar" style="width: 74%; height: 100%; background: linear-gradient(90deg, #63b3ed, #3182ce); animation: progressSlide 1.5s ease-out;"></div>
+                </div>
+              </div>
+
+              <div style="padding: 16px; background: var(--bg-soft); border-radius: 12px; border: 1px solid var(--border-subtle);">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-size: 14px; color: #808080;">Activity goal reached</span>
+                  <span style="font-size: 20px; font-weight: 700; color: #808080;">5/7 days</span>
+                </div>
+                <div style="margin-top: 8px; height: 8px; background: var(--border-subtle); border-radius: 4px; overflow: hidden;">
+                  <div class="progress-bar" style="width: 71%; height: 100%; background: linear-gradient(90deg, #48bb78, #38a169); animation: progressSlide 1.5s ease-out 0.2s backwards;"></div>
+                </div>
+              </div>
+
+              <div style="padding: 16px; background: var(--bg-soft); border-radius: 12px; border: 1px solid var(--border-subtle);">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-size: 14px; color: #808080;">Carb goal met</span>
+                  <span style="font-size: 20px; font-weight: 700; color: #808080;">4/7 days</span>
+                </div>
+                <div style="margin-top: 8px; height: 8px; background: var(--border-subtle); border-radius: 4px; overflow: hidden;">
+                  <div class="progress-bar" style="width: 57%; height: 100%; background: linear-gradient(90deg, #f6ad55, #dd6b20); animation: progressSlide 1.5s ease-out 0.4s backwards;"></div>
+                </div>
+              </div>
+
+              <div style="padding: 16px; background: var(--bg-soft); border-radius: 12px; border: 1px solid var(--border-subtle);">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-size: 14px; color: #808080;">Weight trend</span>
+                  <span style="font-size: 20px; font-weight: 700; color: #808080;">-0.4 kg</span>
+                </div>
+                <p style="font-size: 12px; color: #808080; margin: 8px 0 0 0;">vs last week</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TRAVEL SITUATION -->
+        <section id="travel" class="section">
+          <div class="card" style="background: linear-gradient(135deg, rgba(99, 179, 237, 0.08) 0%, rgba(72, 187, 120, 0.08) 100%); border: 1px solid rgba(99, 179, 237, 0.25);">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+              <div style="width: 56px; height: 56px; border-radius: 14px; background: linear-gradient(135deg, rgba(99, 179, 237, 0.2), rgba(72, 187, 120, 0.2)); display: flex; align-items: center; justify-content: center; font-size: 32px;">
+                ✈️
+              </div>
+              <div>
+                <h3 style="margin: 0; font-size: 22px;">Travel Situation Action Plan</h3>
+                <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--text-muted);">Manage your glucose on the go</p>
+              </div>
+            </div>
+            
+            <div style="margin: 20px 0;">
+              <label style="display: flex; flex-direction: column; gap: 8px;">
+                <span style="font-size: 13px; font-weight: 600; color: var(--text);">Select your travel situation</span>
+                <select id="travelSituationSelect" style="padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-soft); color: var(--text); font-size: 14px; cursor: pointer; transition: all 0.2s;">
+                </select>
+              </label>
+            </div>
+            
+            <div id="travelSuggestion" style="margin-top: 20px; padding: 20px; background: var(--bg-soft); border-radius: 12px; border: 1px solid var(--border-subtle); min-height: 100px;">
+              <div style="display: flex; align-items: center; gap: 10px; color: var(--text-muted);">
+                <span style="font-size: 24px;">🧳</span>
+                <p style="margin: 0; font-size: 14px;">Select a travel situation from the dropdown above to see personalized suggestions and action plans.</p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Quick Tips Card -->
+          <div class="card" style="margin-top: 20px; background: linear-gradient(135deg, rgba(246, 173, 85, 0.08) 0%, rgba(159, 122, 234, 0.08) 100%); border: 1px solid rgba(246, 173, 85, 0.25);">
+            <h3 style="font-size: 18px; margin-bottom: 16px;">💡 Quick Travel Tips</h3>
+            <div class="grid grid-2" style="gap: 12px;">
+              <div style="padding: 12px; background: var(--bg-soft); border-radius: 10px; border-left: 3px solid #63b3ed;">
+                <p style="margin: 0; font-size: 13px; color: var(--text);"><strong>Pack Smart:</strong> Always carry extra supplies and snacks</p>
+              </div>
+              <div style="padding: 12px; background: var(--bg-soft); border-radius: 10px; border-left: 3px solid #48bb78;">
+                <p style="margin: 0; font-size: 13px; color: var(--text);"><strong>Stay Hydrated:</strong> Drink water regularly during travel</p>
+              </div>
+              <div style="padding: 12px; background: var(--bg-soft); border-radius: 10px; border-left: 3px solid #f6ad55;">
+                <p style="margin: 0; font-size: 13px; color: var(--text);"><strong>Monitor Often:</strong> Check glucose levels more frequently</p>
+              </div>
+              <div style="padding: 12px; background: var(--bg-soft); border-radius: 10px; border-left: 3px solid #9f7aea;">
+                <p style="margin: 0; font-size: 13px; color: var(--text);"><strong>Plan Ahead:</strong> Research medical facilities at destination</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- REPORTS -->
+        <section id="reports" class="section">
+          <div class="card card-stack">
+            <form id="reportForm" class="form-inline">
+              <label>
+                Number of days
+                <input id="reportDays" type="number" min="7" max="90" value="30" required />
+              </label>
+              <button type="submit">Generate report</button>
+              <button id="downloadPdf" type="button" class="secondary">
+                Download as PDF
+              </button>
+            </form>
+
+            <div>
+              <h3>Preview</h3>
+              <textarea
+                id="reportPreview"
+                class="report-preview"
+                rows="10"
+                readonly
+                placeholder="Your report will appear here."
+              ></textarea>
+              <p class="hint">
+                To download a PDF, click &quot;Download as PDF&quot;; your browser&apos;s print dialog
+                will open, where you can choose &quot;Save as PDF&quot;.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="settings" class="section">
+          <!-- Profile Information Card -->
+          <div class="card" style="background: linear-gradient(135deg, rgba(99, 179, 237, 0.08) 0%, rgba(159, 122, 234, 0.08) 100%); border: 1px solid rgba(99, 179, 237, 0.25);">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+              <div style="width: 56px; height: 56px; border-radius: 14px; background: linear-gradient(135deg, rgba(99, 179, 237, 0.2), rgba(159, 122, 234, 0.2)); display: flex; align-items: center; justify-content: center; font-size: 32px;">
+                👤
+              </div>
+              <div>
+                <h3 style="margin: 0; font-size: 22px;">Profile Information</h3>
+                <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--text-muted);">Manage your personal details</p>
+              </div>
+            </div>
+            
+            <form id="profileForm" class="form-grid">
+              <label style="grid-column: 1 / -1;">
+                <span style="font-size: 13px; font-weight: 600; color: var(--text);">Full name</span>
+                <input id="profileName" type="text" value="Demo User" required style="margin-top: 6px;" />
+              </label>
+              
+              <label>
+                <span style="font-size: 13px; font-weight: 600; color: var(--text);">Date of birth</span>
+                <input id="profileDOB" type="date" style="margin-top: 6px;" />
+              </label>
+              <label>
+                <span style="font-size: 13px; font-weight: 600; color: var(--text);">Age</span>
+                <div style="padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-soft); color: var(--text-muted); font-size: 14px; margin-top: 6px;">
+                  <span id="profileAge">—</span>
+                </div>
+              </label>
+              
+              <label>
+                <span style="font-size: 13px; font-weight: 600; color: var(--text);">Email</span>
+                <input id="profileEmail" type="email" placeholder="your@email.com" style="margin-top: 6px;" />
+              </label>
+              <label>
+                <span style="font-size: 13px; font-weight: 600; color: var(--text);">Phone number</span>
+                <input id="profilePhone" type="tel" placeholder="+1 234 567 8900" style="margin-top: 6px;" />
+              </label>
+              
+              <label style="grid-column: 1 / -1;">
+                <span style="font-size: 13px; font-weight: 600; color: var(--text);">Emergency contact number</span>
+                <input id="profileEmergency" type="tel" placeholder="+1 234 567 8900" style="margin-top: 6px;" />
+              </label>
+              
+              <label>
+                <span style="font-size: 13px; font-weight: 600; color: var(--text);">Type of diabetes</span>
+                <select id="profileType" style="margin-top: 6px;">
+                  <option value="type1">Type 1</option>
+                  <option value="type2" selected>Type 2</option>
+                  <option value="gestational">Gestational</option>
+                  <option value="prediabetes">Prediabetes</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+              <label>
+                <span style="font-size: 13px; font-weight: 600; color: var(--text);">Year diagnosed</span>
+                <input id="profileYear" type="number" value="2018" min="1900" max="2026" style="margin-top: 6px;" />
+              </label>
+              
+              <label>
+                <span style="font-size: 13px; font-weight: 600; color: var(--text);">Height (cm)</span>
+                <input id="profileHeight" type="number" placeholder="170" min="50" max="250" style="margin-top: 6px;" />
+              </label>
+              <label>
+                <span style="font-size: 13px; font-weight: 600; color: var(--text);">Weight (kg)</span>
+                <input id="profileWeight" type="number" placeholder="70" min="20" max="300" step="0.1" style="margin-top: 6px;" />
+              </label>
+              
+              <label>
+                <span style="font-size: 13px; font-weight: 600; color: var(--text);">Alcohol consumption</span>
+                <select id="profileAlcohol" style="margin-top: 6px;">
+                  <option value="">— Select —</option>
+                  <option value="no">No</option>
+                  <option value="yes">Yes</option>
+                </select>
+              </label>
+              <label>
+                <span style="font-size: 13px; font-weight: 600; color: var(--text);">Smoking</span>
+                <select id="profileSmoking" style="margin-top: 6px;">
+                  <option value="">— Select —</option>
+                  <option value="no">No</option>
+                  <option value="yes">Yes</option>
+                </select>
+              </label>
+              
+              <label>
+                <span style="font-size: 13px; font-weight: 600; color: var(--text);">Stress level</span>
+                <select id="profileStress" style="margin-top: 6px;">
+                  <option value="">— Select —</option>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </label>
+              <label>
+                <span style="font-size: 13px; font-weight: 600; color: var(--text);">Primary doctor</span>
+                <input id="profileDoctor" type="text" value="Dr. Smith" style="margin-top: 6px;" />
+              </label>
+              <button type="submit" style="grid-column: 1 / -1; background: linear-gradient(135deg, #63b3ed, #3182ce); border: none; padding: 12px; font-weight: 600; cursor: pointer; transition: transform 0.2s;">Save profile</button>
+            </form>
+            <p id="profileFeedback" class="form-feedback"></p>
+          </div>
+
+          <!-- App Preferences Card -->
+          <div class="card" style="margin-top: 20px; background: linear-gradient(135deg, rgba(72, 187, 120, 0.08) 0%, rgba(246, 173, 85, 0.08) 100%); border: 1px solid rgba(72, 187, 120, 0.25);">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+              <div style="width: 56px; height: 56px; border-radius: 14px; background: linear-gradient(135deg, rgba(72, 187, 120, 0.2), rgba(246, 173, 85, 0.2)); display: flex; align-items: center; justify-content: center; font-size: 32px;">
+                ⚙️
+              </div>
+              <div>
+                <h3 style="margin: 0; font-size: 22px;">App Preferences</h3>
+                <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--text-muted);">Customize your experience</p>
+              </div>
+            </div>
+            
+            <div class="grid grid-2" style="gap: 16px;">
+              <div style="padding: 16px; background: var(--bg-soft); border-radius: 12px; border-left: 4px solid #63b3ed;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                  <span style="font-size: 24px;">🌐</span>
+                  <strong style="font-size: 14px;">Language</strong>
+                </div>
+                <p style="margin: 0; color: var(--text-muted); font-size: 13px;" id="settingsLanguageLabel">English</p>
+              </div>
+              
+              <div style="padding: 16px; background: var(--bg-soft); border-radius: 12px; border-left: 4px solid #48bb78;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                  <span style="font-size: 24px;">🎨</span>
+                  <strong style="font-size: 14px;">Theme</strong>
+                </div>
+                <p style="margin: 0; color: var(--text-muted); font-size: 13px;" id="settingsThemeLabel">Light</p>
+              </div>
+              
+              <div style="padding: 16px; background: var(--bg-soft); border-radius: 12px; border-left: 4px solid #f6ad55;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                  <span style="font-size: 24px;">📏</span>
+                  <strong style="font-size: 14px;">Units</strong>
+                </div>
+                <p style="margin: 0; color: var(--text-muted); font-size: 13px;">mg/dL, kcal, cm/kg</p>
+              </div>
+              
+              <div style="padding: 16px; background: var(--bg-soft); border-radius: 12px; border-left: 4px solid #9f7aea;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                  <span style="font-size: 24px;">🔔</span>
+                  <strong style="font-size: 14px;">Notifications</strong>
+                </div>
+                <p style="margin: 0; color: var(--text-muted); font-size: 13px;">Demo only (no real alerts)</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
+
